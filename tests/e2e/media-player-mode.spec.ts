@@ -1,12 +1,19 @@
 import path from "node:path";
-import { expect, test, uploadViaDropzone, waitForProcessing } from "./helpers";
+import { expect, hasFfmpeg, test, uploadViaDropzone, waitForProcessing } from "./helpers";
 
 const MP4_FIXTURE = path.join(process.cwd(), "tests", "fixtures", "video", "formats", "tiny.mp4");
+const HAS_FFMPEG = hasFfmpeg();
 
 test.describe("Media-player display mode (mute-video)", () => {
   test("uploads a video, mutes it, and shows the media player with processed result", async ({
     loggedInPage: page,
   }) => {
+    // The mute-video route probes with ffprobe and remuxes with ffmpeg.
+    // Nightly e2e-full and hosts with ffmpeg run this end-to-end; the lean
+    // Docker test image omits ffmpeg, so skip cleanly instead of timing out
+    // waiting for a Download button that cannot appear (#6082).
+    test.skip(!HAS_FFMPEG, "requires ffmpeg and ffprobe for the mute-video route");
+
     await page.goto("/video/mute-video");
 
     // Upload tiny.mp4 via the file chooser

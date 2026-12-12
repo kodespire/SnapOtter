@@ -11,6 +11,8 @@ import {
 } from "@playwright/test";
 import { FEATURE_BUNDLES } from "@snapotter/shared";
 
+export { hasBinary, hasFfmpeg } from "../helpers/binary-gate";
+
 // ---------------------------------------------------------------------------
 // login(): fill the login form and submit (for tests that need fresh login)
 // ---------------------------------------------------------------------------
