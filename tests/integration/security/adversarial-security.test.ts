@@ -934,6 +934,9 @@ describe("Request body size limits -- settings payload", () => {
 // ===========================================================================
 describe("Extremely long parameter values", () => {
   it("accepts 10000-char text-overlay text (the payload cap is the bound)", async () => {
+    // Keep the wrapped Pango/Cairo surface well under Cairo's 32767px cap
+    // across host sans-serif fonts (wrapped height scales with fontSize^2 / width;
+    // fontSize 24 on a 180px wrap box can exceed 32767px on wider fonts, #6124).
     const res = await postTool("text-overlay", [
       {
         name: "file",
@@ -945,12 +948,13 @@ describe("Extremely long parameter values", () => {
         name: "settings",
         content: JSON.stringify({
           text: "B".repeat(10000),
-          fontSize: 24,
+          fontSize: 8,
+          maxWidth: 100,
         }),
       },
     ]);
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode, res.body).toBe(200);
   });
 
   it("rejects watermark-text with 10000-char text", async () => {

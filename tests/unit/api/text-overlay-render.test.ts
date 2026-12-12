@@ -101,6 +101,23 @@ describe("renderTextOverlays wrapping", () => {
       ),
     ).rejects.toMatchObject({ name: "InputValidationError", statusCode: 400 });
   });
+
+  it("renders 10000-char wrapped text at fontSize 8 without exceeding Cairo's surface limit (#6124)", async () => {
+    const canvas = { width: 200, height: 150 };
+    const overlays = await renderTextOverlays(
+      { ...base, text: "B".repeat(10000), fontSize: 8, maxWidth: 100, shadow: true },
+      canvas,
+    );
+    expect(overlays.length).toBeGreaterThan(0);
+    const out = await sharp({ create: { ...canvas, channels: 3, background: "#000000" } })
+      .composite(overlays)
+      .png()
+      .toBuffer();
+    const meta = await sharp(out).metadata();
+    expect(meta.width).toBe(200);
+    expect(meta.height).toBe(150);
+  });
+
   it.each(["top", "center", "bottom"] as const)(
     "renders a fractional font size at the %s position",
     async (position) => {
